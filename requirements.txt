@@ -1,0 +1,7 @@
+# Pinned runtime + development requirements (Python 3.10-3.13).
+rdkit==2026.9.2
+numpy==2.5.5
+PyYAML==6.0.4
+langgraph==1.2.24
+pytest==9.2.0
+ruff==0.17.6

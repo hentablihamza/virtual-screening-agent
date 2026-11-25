@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vs-agent"
+version = "0.1.0"
+description = "An LLM tool-calling agent that plans and runs virtual screening workflows on HPC or locally."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Hentabli Hamza" }]
+keywords = ["cheminformatics", "virtual-screening", "rdkit", "llm-agent", "hpc", "slurm"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Topic :: Scientific/Engineering :: Chemistry",
+]
+dependencies = [
+  "rdkit>=2023.9.1",
+  "numpy>=1.24",
+  "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+graph = ["langgraph>=0.2.0"]
+dev = ["pytest>=7.4", "ruff>=0.5.0"]
+
+[project.scripts]
+vs-agent = "vs_agent.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/hentablihamza/vs-agent"
+Issues = "https://github.com/hentablihamza/vs-agent/issues"
+
+[tool.setuptools.packages.find]
+include = ["vs_agent*"]
+
+[tool.setuptools.package-data]
+vs_agent = ["templates/*.sbatch"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501", "B008"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
