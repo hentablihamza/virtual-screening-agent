@@ -1,0 +1,44 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install ".[graph,dev]"
+
+      - name: Lint
+        run: ruff check vs_agent eval scripts tests
+
+      - name: Format check
+        run: ruff format --check vs_agent eval scripts tests
+
+      - name: Tests
+        run: pytest -q
+
+      - name: Agent evaluation (offline, mock LLM)
+        run: python eval/run_eval.py --min-accuracy 1.0
+
+      - name: Quickstart smoke test
+        run: |
+          vs-agent run "screen data/example/example_compounds.smi and give me 20 diverse drug-like compounds" \
+            --llm mock --backend local --workdir "${RUNNER_TEMP}/vs_agent_ci"
