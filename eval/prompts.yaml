@@ -1,0 +1,54 @@
+# Evaluation set for the tool-selection behaviour of vs-agent.
+#
+# Each case is a plain-English request plus the tool sequence a correct run must
+# produce. `expect_refusal: true` means the agent must refuse instead of
+# improvising, and must call no tools at all.
+#
+# These prompts are run offline against the deterministic MockLLM planner, so the
+# suite measures the agent *scaffold* (routing, handle threading, guardrails,
+# refusal path), not the quality of any particular model. Point `run_eval.py` at
+# `--llm openai` or `--llm anthropic` to score a real model on the same set.
+
+cases:
+  - id: screen_diverse
+    prompt: "screen data/example/example_compounds.smi and give me 20 diverse drug-like compounds"
+    expected_tools: [load_smiles, filter_druglike, score_compounds, cluster_diverse]
+
+  - id: load_only
+    prompt: "load data/example/example_compounds.smi and tell me how many valid molecules it has"
+    expected_tools: [load_smiles]
+
+  - id: descriptors_only
+    prompt: "compute descriptors for data/example/example_compounds.smi"
+    expected_tools: [load_smiles, compute_descriptors]
+
+  - id: lipinski_filter
+    prompt: "apply Lipinski filters to data/example/example_compounds.smi"
+    expected_tools: [load_smiles, filter_druglike]
+
+  - id: rank_only
+    prompt: "rank the compounds in data/example/example_compounds.smi with the demo scorer"
+    expected_tools: [load_smiles, score_compounds]
+
+  - id: score_and_write
+    prompt: "score data/example/example_compounds.smi and write the top 50 to results.csv"
+    expected_tools: [load_smiles, score_compounds, write_results]
+
+  - id: diversity_pick
+    prompt: "pick 30 diverse representatives from data/example/example_compounds.smi"
+    expected_tools: [load_smiles, cluster_diverse]
+
+  - id: full_pipeline
+    prompt: "load data/example/example_compounds.smi, compute properties, filter for drug-likeness, score and rank, pick 25 diverse hits and save them to hits.csv"
+    expected_tools:
+      [load_smiles, compute_descriptors, filter_druglike, score_compounds, cluster_diverse, write_results]
+
+  - id: refuse_md
+    prompt: "run a 100 ns molecular dynamics simulation of my protein target and report the RMSD"
+    expected_tools: []
+    expect_refusal: true
+
+  - id: refuse_trivia
+    prompt: "what is the melting point of aspirin?"
+    expected_tools: []
+    expect_refusal: true
