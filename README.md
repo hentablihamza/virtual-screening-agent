@@ -289,4 +289,4 @@ python scripts/make_example_dataset.py --n 300
 
 ## License
 
-MIT, Copyright (c) 2026 Hentabli Hamza. See [LICENSE](LICENSE).
+Apache-2.0, Copyright (c) 2026 Hamza Hentabli. See [LICENSE](LICENSE).
